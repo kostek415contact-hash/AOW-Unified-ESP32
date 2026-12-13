@@ -32,7 +32,7 @@ env:
 
 jobs:
   host-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # playwright 1.49 (greenlet 3.1.1) does not build on Python 3.14 of newer images
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
