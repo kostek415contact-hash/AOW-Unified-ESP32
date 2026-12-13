@@ -74,7 +74,7 @@ Ponadto: [SAFETY.md](SAFETY.md) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.m
 | IMU BNO085 (UART-RVC) | UART2, 115200 | RX **GPIO6**, RST **GPIO7**, PS0 do 3,3 V |
 | ADS1115 (kąt kan. 0, prąd kan. 1) | I²C | SDA **GPIO8**, SCL **GPIO9**, `0x48` |
 | MCP23017 (sekcje + hydLift) | I²C | `0x20`, hydLift = pin 15 |
-| Cytron MD13S (silnik) | PWM + DIR | **GPIO16** / **GPIO17** |
+| Cytron MD13S (silnik) | PWM + DIR, wolne koło | **GPIO16** / **GPIO17**, **GPIO21** (wymaga [przeróbki płytki](docs/pl/wiring.md)) |
 | W5500 Ethernet (opcja) | SPI | CS 10, MOSI 11, SCK 12, MISO 13 |
 | Przycisk prowadzenia / przełącznik pracy | wejścia | **GPIO15** / **GPIO18** |
 | Dioda statusowa WS2812 | 1 przewód | **GPIO38** |
@@ -93,8 +93,9 @@ Pełna tabela, uwagi i porty sieciowe: [docs/pl/pinout.md](docs/pl/pinout.md). S
 | Czujnik kąta skrętu | 🟢 działa (kalibracja w panelu) |
 | Sekcje + hydLift | 🟢 działa |
 | Panel WWW | 🟢 działa |
-| Silnik + regulator P | 🟡 kod gotowy, silnik jeszcze niezamontowany |
-| Czujnik prądu (ACS71240KEXBLT-030B3, ±30 A) | 🟡 podłączony, kalibracja zera i odczyt działają; **nie sprawdzony pod obciążeniem silnika** |
+| Silnik + regulator P | 🟢 silnik działa |
+| Wolne koło (przeróbka MD13S, GPIO21) | 🟡 kod gotowy, przeróbka płytki w trakcie, jeszcze niesprawdzone na sprzęcie |
+| Czujnik prądu (ACS71240KEXBLT-030B3, ±30 A) | 🟢 działa |
 
 ## Struktura repozytorium
 

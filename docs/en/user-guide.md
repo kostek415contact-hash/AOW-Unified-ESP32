@@ -159,4 +159,6 @@ left out).
 - **Kick-out:** when a motor protection trips (over-current, current sensor fault, runaway detector) the module sends
   PGN 250 = 255 for 3 s. For AgOpenWeb to disengage steering by itself, enable *AutoSteer configuration → Current sensor*
   there and set the threshold to 80-100 %. Re-engaging is up to the operator.
+- **Freewheel:** with the [modified MD13S](wiring.md) the motor is driven only while steering is engaged (or during a panel
+  motor test); otherwise the driver sleeps and does not brake the wheel.
 - **Phone hotspot:** use the [AgOpenWeb fork with corrected unicast](https://github.com/kostek415contact-hash/AgOpenWeb) and just enter its name and password under Settings → Network; address, mask and gateway come from DHCP.

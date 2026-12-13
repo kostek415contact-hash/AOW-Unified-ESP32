@@ -32,8 +32,9 @@ Pamiętaj o `secrets.h` obok `.ino` (plik poza gitem - nie wysyłaj go w archiwa
 | Wyjścia maszyny (MCP23017) | 🟡 | wszystko wg Pin Config z AgOpenWeb (PGN 236): sekcje, HydUp/HydDown (impuls z raise/lower time), tory, geo-stop, Invert relay; bez własnych przełączników; do sprawdzenia na sprzęcie |
 | Dioda statusowa | 🟢 | kolory wg jakości RTK / OTA / AP |
 | Panel WWW | 🟢 | nowy (faza 1): Status z kafelkami i uwagami, Odczyt, Diagnostyka per flaga, Kalibracja, Ustawienia z walidacją, Dziennik z filtrami. Faza 2 (dane z firmware w kartach Diagnostyki) - kod gotowy, do sprawdzenia na sprzęcie |
-| Silnik: regulator P + ochrony | 🟡 | regulator P, ochrona skrajnych położeń, ochrona prądowa i **detektor ucieczki** (odwrócony kierunek / brak ruchu) + przełącznik kierunku w panelu; sprawdzone symulacją pętli zamkniętej na komputerze, **brak silnika do testu na sprzęcie** |
-| Czujnik prądu (ACS71240KEXBLT-030B3) | 🟡 | kod gotowy i przetestowany na komputerze (odczyt na A1 ADS1115, kalibracja zera, kickout, panel); **podłączony (09.10.2026): kalibracja zera i odczyt działają; zostaje test pod obciążeniem silnika** |
+| Silnik: regulator P + ochrony | 🟢 | regulator P, ochrona skrajnych położeń, ochrona prądowa i **detektor ucieczki** (odwrócony kierunek / brak ruchu) + przełącznik kierunku w panelu; **silnik działa** |
+| Wolne koło (przeróbka MD13S, GPIO21) | 🟡 | kod gotowy i przetestowany na komputerze; przeróbka płytki w trakcie, do sprawdzenia na sprzęcie |
+| Czujnik prądu (ACS71240KEXBLT-030B3) | 🟢 | działa (odczyt na A1 ADS1115, kalibracja zera, kickout, panel) |
 | Ethernet W5500 | ➖ | **nieplanowany** (decyzja 08.10.2026): kod zostaje jako opcja (włączana w panelu: Ustawienia → Ethernet, po restarcie; fallback na WiFi), moduł niepodłączony i bez planów podłączenia. Po jego włączeniu ustaw watchdog z powrotem na ok. 25 s |
 
 ## 2. Sprzęt
@@ -41,8 +42,8 @@ Pamiętaj o `secrets.h` obok `.ino` (plik poza gitem - nie wysyłaj go w archiwa
 | Element | Jest? | Uwagi |
 |---|---|---|
 | ESP32-S3, GPS LG290P, BNO085, ADS1115, MCP23017, przetwornice | ✅ | działają |
-| Sterownik Cytron MD13S | ✅ | czeka na silnik |
-| Czujnik prądu ACS71240KEXBLT-030B3 (±30 A, 44 mV/A) | ✅ | na miejscu, do zamontowania; wyjście na wejście **A1** ADS1115, zasilanie **3,3 V** |
+| Sterownik Cytron MD13S | ✅ | silnik działa; przeróbka na wolne koło w trakcie |
+| Czujnik prądu ACS71240KEXBLT-030B3 (±30 A, 44 mV/A) | ✅ | działa; wyjście na wejście **A1** ADS1115, zasilanie **3,3 V** |
 | **Silnik** (JGB37-550) | ❌ | patrz "Stanowisko testowe" - można przetestować na zamienniku |
 | **Czujnik kąta NTY** | ❌ | obecnie potencjometr/dzielnik testowy |
 | Moduł W5500 (Ethernet) | ➖ | nieplanowany; kod zostaje, piny w README |
@@ -59,9 +60,9 @@ Pamiętaj o `secrets.h` obok `.ino` (plik poza gitem - nie wysyłaj go w archiwa
 | 1 | 🖥️ **Panel WWW - faza 1** (nowa strona) | ✅ gotowe | do wgrania i sprawdzenia na telefonie |
 | 2 | 🖥️ **Panel WWW - faza 2**: dane z firmware dla kart z dopiskiem "dojdzie w kolejnej aktualizacji" (sekcja 4) | ✅ gotowe | do sprawdzenia na sprzęcie; zostały drobne braki (sekcja 4) |
 | 3 | 🛡️ **Poprawki bezpieczeństwa (część)**: walidacja ustawień **w firmware** (panel już waliduje w przeglądarce, ale firmware musi też) + dzielenie przez zero w kalibracji kąta | ✅ gotowe | `settings_validation.h` (96 testów) i `steering_math.h`; kąt nieważny zamiast NaN, silnik zablokowany |
-| 4 | ⚡ **Czujnik prądu**: odczyt ADS1115 kanał 1 (w przerwach między odczytami kąta), przeliczenie na A, kalibracja zera, kickout, panel | ✅ kod gotowy | test na sprzęcie wg listy w sekcji 7 |
+| 4 | ⚡ **Czujnik prądu**: odczyt ADS1115 kanał 1 (w przerwach między odczytami kąta), przeliczenie na A, kalibracja zera, kickout, panel | ✅ gotowe | działa |
 | 5 | 🛡️ **Poprawki bezpieczeństwa (reszta)**: ✅ podwójne źródło RTCM, ✅ PGN 215, ✅ liczenie CRC, ✅ wyścig rdzeni (`String`), ✅ hasła poza `/status`, ✅ `secrets.h`, ✅ hasło OTA (mechanizm; włącza się w `secrets.h`); **zostało:** odrzucanie ramek ze złym CRC, filtr źródła PGN, logowanie do panelu | ✅ prawie | stabilność |
-| 6 | 🧪 **Detektor ucieczki + stanowisko testowe silnika** | ✅ kod gotowy | detektor, przełącznik kierunku (Kalibracja → Silnik) i symulacja pętli zamkniętej gotowe; test na stanowisku z silnikiem odłożony |
+| 6 | 🧪 **Detektor ucieczki + stanowisko testowe silnika** | ✅ gotowe | detektor, przełącznik kierunku (Kalibracja → Silnik) i symulacja pętli zamkniętej gotowe; silnik działa |
 | 7 | 🚜 **Montaż w obudowie i test w polu** | - | sekcja 6 |
 
 ---
@@ -209,6 +210,7 @@ Cel: użytkownik wybiera język w panelu (przełącznik w nagłówku i w Ustawie
 - [x] Na równym terenie **Roll: Zero Now** w AgOpenWeb (09.10.2026: działa; razem z testem dwóch AgOpenWeb naraz, RTK w terenie i kompilacją w Arduino IDE)
 - [x] Watchdog domyślnie 5 s (było 25 s; wartość 25 s wzięła się z awarii sterownika W5500, który jest wyłączony). Jeśli w panelu zapisano wcześniej inną wartość, ma ona pierwszeństwo - ustaw 5 w Ustawienia -> Progi i czasy
 - [ ] Silnik: pull-downy 10 kΩ na PWM/DIR, bezpiecznik na zasilaniu, E-stop sprzętowy
+- [ ] Wolne koło: dokończyć przeróbkę MD13S, rezystor 10 kΩ między NC a GND, sprawdzić ~0 V na NC przed podłączeniem GPIO21, potem test z panelu
 - [x] Test z prawdziwym fixem RTK pod niebem (08.10.2026: FLOAT po 28 s, FIX po 35 s od startu, hAcc mediana 0,9 cm, wiek poprawek 0,7-2,0 s, bez utraty FIX przez 6,5 min, także w ruchu do 4,5 km/h)
 - [ ] Strojenie regulatora P, test sekcji i hydLift w polu
 

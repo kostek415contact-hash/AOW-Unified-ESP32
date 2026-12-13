@@ -28,6 +28,7 @@ Do the steps in order and do not skip ahead: every step assumes the previous one
 - Switch steering on in AgOpenWeb: the motor must stay still until steering has been seen switched off once after the restart (the AgOpenWeb screen says so).
 - Motor test in **Calibration** with the motor mechanically disconnected from the steering: check the direction; if it is reversed use *Invert motor* in AgOpenWeb (or tick *Reverse motor direction (DIR pin)* in Calibration; save it with steering disengaged).
 - Pull the angle sensor wire while steering is on: the motor must stop and the AgOpenWeb screen shows a warning.
+- With the freewheel mod: switch steering off and turn the wheel by hand - the motor must not brake it (the gearbox drag remains).
 
 ## 5. Machine outputs
 

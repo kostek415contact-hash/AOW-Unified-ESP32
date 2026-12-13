@@ -160,4 +160,6 @@ zdarzenia i dziennik (bez haseł i tokenów).
 - **Kick-out:** gdy zadziała zabezpieczenie silnika (nadprąd, awaria czujnika prądu, detektor ucieczki), moduł wysyła
   PGN 250 = 255 przez 3 s. Żeby AgOpenWeb sam wyłączył prowadzenie, włącz tam *Konfiguracja AutoSteer → Czujnik prądu*
   i ustaw próg na 80-100 %. Ponowne włączenie zostaje po stronie operatora.
+- **Wolne koło:** z [przerobionym MD13S](wiring.md) silnik jest zasilany tylko przy włączonym prowadzeniu (albo podczas
+  testu silnika z panelu); poza tym sterownik śpi i nie hamuje kierownicy.
 - **Hotspot z telefonu:** użyj [forka AgOpenWeb z poprawionym unicastem](https://github.com/kostek415contact-hash/AgOpenWeb) i wpisz jego nazwę i hasło w Ustawienia → Sieć; adres, maska i brama przychodzą z DHCP.

@@ -12,6 +12,7 @@ This firmware steers a vehicle. A fault, a wrong setting or a bug can make a mac
 - **Always keep a way to take over immediately**: a physical steering-override or emergency stop that cuts the motor
   power independently of this software **plus a fuse in the motor supply**, and stay in the seat while steering is engaged.
 - **Add pull-down resistors (about 10 kΩ) on the motor driver inputs (PWM and DIR).** While the chip resets or boots, its pins float; the firmware drives them LOW as early as it can, but only a resistor holds them during the reset itself.
+- **The freewheel mod is not an emergency stop.** It only puts the driver to sleep on command from this software.
 - **Test with the motor disconnected or the wheels off the ground first.** Check the direction (left/right), the angle
   calibration and the limits before the first real run. Test at very low speed, in an open area, with nobody nearby.
 - The built-in protections (over-current, current-sensor fault, runaway detector, kick-out to AgOpenWeb, refusal to
@@ -40,6 +41,7 @@ skręci i **zrani ludzi albo spowoduje szkody**.
 - **Zawsze miej sposób na natychmiastowe przejęcie kontroli**: fizyczne wyłączenie sterowania lub wyłącznik awaryjny,
   który odcina zasilanie silnika niezależnie od tego oprogramowania, **oraz bezpiecznik w zasilaniu silnika**, i nie opuszczaj fotela przy włączonym prowadzeniu.
 - **Dodaj rezystory pull-down (ok. 10 kΩ) na wejściach sterownika silnika (PWM i DIR).** Podczas resetu i startu układu piny pływają; firmware ustawia je na LOW najwcześniej jak się da, ale w trakcie samego resetu trzyma je tylko rezystor.
+- **Przeróbka na wolne koło to nie wyłącznik awaryjny.** Usypia sterownik tylko na polecenie tego oprogramowania.
 - **Najpierw testuj z odłączonym silnikiem albo z kołami uniesionymi nad ziemią.** Przed pierwszą jazdą sprawdź kierunek
   (lewo/prawo), kalibrację kąta i ograniczenia. Pierwsze próby: bardzo mała prędkość, otwarty teren, nikogo w pobliżu.
 - Wbudowane zabezpieczenia (nadprąd, błąd czujnika prądu, detektor ucieczki, kickout do AgOpenWeb, odmowa restartu przy

@@ -28,6 +28,7 @@ Rób kroki po kolei i nie przeskakuj: każdy zakłada, że poprzedni jest w porz
 - Włącz sterowanie w AgOpenWeb: silnik ma stać, dopóki po restarcie nie zobaczy wyłączonego sterowania (ekran AgOpenWeb o tym informuje).
 - Test silnika w **Kalibracji** przy silniku mechanicznie odłączonym od kierownicy: sprawdź kierunek; jeśli odwrotny, użyj *Invert motor* w AgOpenWeb (albo zaznacz *Odwróć kierunek silnika (pin DIR)* w Kalibracji; zapisz przy wyłączonym prowadzeniu).
 - Odepnij przewód czujnika kąta przy włączonym sterowaniu: silnik ma stanąć, a ekran AgOpenWeb pokazuje ostrzeżenie.
+- Z przeróbką na wolne koło: wyłącz sterowanie i obróć kierownicę ręką - silnik nie może hamować (opór przekładni zostaje).
 
 ## 5. Wyjścia maszyny
 

@@ -74,7 +74,7 @@ Also: [SAFETY.md](SAFETY.md) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](
 | IMU BNO085 (UART-RVC) | UART2, 115200 | RX **GPIO6**, RST **GPIO7**, PS0 to 3.3 V |
 | ADS1115 (angle ch0, current ch1) | I²C | SDA **GPIO8**, SCL **GPIO9**, `0x48` |
 | MCP23017 (sections + hydLift) | I²C | `0x20`, pin functions from AgOpenWeb (Pin Config) |
-| Cytron MD13S (motor) | PWM + DIR | **GPIO16** / **GPIO17** |
+| Cytron MD13S (motor) | PWM + DIR, freewheel | **GPIO16** / **GPIO17**, **GPIO21** (needs the [board mod](docs/en/wiring.md)) |
 | W5500 Ethernet (optional) | SPI | CS 10, MOSI 11, SCK 12, MISO 13 |
 | Steering button / work switch | inputs | **GPIO15** / **GPIO18** |
 | Status LED WS2812 | 1 wire | **GPIO38** |
@@ -93,8 +93,9 @@ Full table, notes and network ports: [docs/en/pinout.md](docs/en/pinout.md). Wir
 | Steering angle sensor | 🟢 works (calibration in the panel) |
 | Machine outputs (sections, hydraulics, tram) | 🟡 follow the AgOpenWeb Pin Config, to verify on hardware |
 | Web panel | 🟢 works |
-| Motor + P regulator | 🟡 code ready, motor not yet fitted |
-| Current sensor (ACS71240KEXBLT-030B3, ±30 A) | 🟡 wired, zero calibration and readout work; **not yet tested under motor load** |
+| Motor + P regulator | 🟢 motor works |
+| Freewheel (MD13S mod, GPIO21) | 🟡 code ready, board mod in progress, not yet verified on hardware |
+| Current sensor (ACS71240KEXBLT-030B3, ±30 A) | 🟢 works |
 
 ## Repository layout
 
