@@ -18,6 +18,8 @@ jobs:
       - name: Browser for the panel smoke test
         run: |
           pip install playwright==1.49.0
+          # Microsoft apt repositories preinstalled on the runner are not needed here and can answer 403, which fails apt-get update
+          grep -rl packages.microsoft.com /etc/apt/sources.list.d | xargs -r sudo rm -f
           playwright install --with-deps chromium
       - name: Host tests, panel script syntax, translations, panel in a browser
         run: bash tools/run_tests.sh
