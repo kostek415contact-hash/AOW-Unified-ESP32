@@ -40,6 +40,9 @@
 - **Czujnik kąta:** wyjście czujnika na **A0** ADS1115. Skrajne położenia lewo/prawo kalibrujesz w panelu
   (zakładka **Kalibracja**) - patrz [instrukcja](user-guide.md).
 - **Czujnik prądu:** wyjście na **A1** ADS1115, zasilanie 3,3 V. Po podłączeniu wykonaj kalibrację zera (silnik wyłączony).
+- **Wolne koło:** fabryczny MD13S przy PWM = 0 zwiera silnik (hamuje). Po przeróbce (wylutowany rezystor 10k i dioda Zenera
+  3 V przy linii nSLEEP, przewód z pinu **NC** złącza na ten pad) podłącz pin NC do **GPIO21** i daj rezystor 10k do GND.
+  Maksymalnie 5 V na tym pinie, nigdy 12 V. Przyciski testowe MA/MB działają wtedy tylko przy stanie HIGH na NC.
 - **Ethernet W5500:** RST zostaw celowo niepodłączony (patrz [piny](pinout.md)). Włącz w panelu (**Ustawienia → Ethernet**) i zrestartuj.
 - **Przyciski:** przycisk prowadzenia na GPIO15 i przełącznik pracy na GPIO18 łączą pin z **GND** po wciśnięciu/aktywacji
   (używane są wewnętrzne podciągnięcia).

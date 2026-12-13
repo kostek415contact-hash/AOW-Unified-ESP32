@@ -90,6 +90,8 @@ private:
     static SteerArming arming;
     static DirGuard dirGuard;
     static bool deadmanTaskStarted;
+    static FreewheelGate freewheel;
+    static bool enableWanted;               // set by controlMotor() in each pass in which the motor should be connected
     static uint32_t deadmanSeen;           // trips already reported in the log
     static bool loggedUnarmed;
 
@@ -98,7 +100,7 @@ private:
     static void deadmanTask(void*) {
         for (;;) {
             vTaskDelay(pdMS_TO_TICKS(50));
-            if (deadman.poll(millis())) ledcWrite(MOTOR_PWM_PIN, 0);
+            if (deadman.poll(millis())) { ledcWrite(MOTOR_PWM_PIN, 0); digitalWrite(MOTOR_ENABLE_PIN, LOW); }
         }
     }
 
@@ -107,17 +109,18 @@ private:
     static void drive(int pwmSigned) {
         bool dirHigh = (pwmSigned >= 0) != (MOTOR_INVERT_DIR != SteerConfigReceiver::invertMotor());   // panel setting XOR AgOpenWeb "Invert motor"
         digitalWrite(MOTOR_DIR_PIN, dirHigh ? HIGH : LOW);
-        ledcWrite(MOTOR_PWM_PIN, abs(pwmSigned));
+        ledcWrite(MOTOR_PWM_PIN, freewheel.pwmAllowed() ? abs(pwmSigned) : 0);
     }
     static void stopMotor() { ledcWrite(MOTOR_PWM_PIN, 0); lastPwm = 0; }
 
 public:
-    // FIRST thing in setup(), regardless of ENABLE_MOTOR_DRIVER: drive both driver inputs LOW so they do not float while WiFi, GPS and the
+    // FIRST thing in setup(), regardless of ENABLE_MOTOR_DRIVER: drive both driver inputs and the enable output LOW so they do not float while WiFi, GPS and the
     // rest start up (that takes seconds). It does NOT replace external pull-down resistors: until this code runs, and while the chip
     // resets, the pins are high-impedance.
     static void safePins() {
         pinMode(MOTOR_PWM_PIN, OUTPUT); digitalWrite(MOTOR_PWM_PIN, LOW);
         pinMode(MOTOR_DIR_PIN, OUTPUT); digitalWrite(MOTOR_DIR_PIN, LOW);
+        pinMode(MOTOR_ENABLE_PIN, OUTPUT); digitalWrite(MOTOR_ENABLE_PIN, LOW);
     }
 
     // Hardware configuration (20 kHz PWM on the PWM pin, DIR pin as output). Idempotent. Called at startup AND from update(),
@@ -127,6 +130,8 @@ public:
         if (hwReady) return;
         pinMode(MOTOR_DIR_PIN, OUTPUT);
         digitalWrite(MOTOR_DIR_PIN, LOW);
+        pinMode(MOTOR_ENABLE_PIN, OUTPUT);
+        digitalWrite(MOTOR_ENABLE_PIN, LOW);
         // API NOTE: ledcAttach(pin, freq, resolution) is the ESP32
         // Arduino 3.x core API. Older cores (2.x) use a different sequence:
         //   ledcSetup(channel, freq, resolution); ledcAttachPin(pin, channel);
@@ -209,6 +214,7 @@ public:
         else if (testAtEndStop(testDir)) { finishTest(now, 3, TR_ENDSTOP); }   // the wheel reached the end of its range during the pulse
         else if (now - testStartMs >= testDurMs) { finishTest(now, 2, TR_NONE); }
         else {
+            enableWanted = true;
             drive(testDir * testPwm);
             lastPwm = testDir * testPwm;
             if (CurrentSensor::isEnabled()) { float pk = CurrentSensor::getRecentPeakA(); if (pk > testPeakA) testPeakA = pk; }
@@ -234,6 +240,14 @@ public:
     // on disable/loss of communication/current overrun, instead of
     // "freezing" at the last PWM output.
     static void update() {
+        enableWanted = false;
+        controlMotor();
+        // Freewheel: the driver enable follows what this pass decided (no write before the pins are configured).
+        if (hwReady) digitalWrite(MOTOR_ENABLE_PIN, freewheel.update(enableWanted, millis()) ? HIGH : LOW);
+    }
+
+private:
+    static void controlMotor() {
         deadman.feed(millis());   // always, also with the motor disabled: only a real hang of the loop may starve the dead-man timer
         if (!ENABLE_MOTOR_DRIVER) {
             if (testActive) finishTest(millis(), 3, TR_DISABLED);   // features disabled during the test: stop
@@ -262,6 +276,7 @@ public:
         } else if (arming.armed()) loggedUnarmed = false;
         if (deadman.trips() != deadmanSeen) {
             deadmanSeen = deadman.trips();
+            freewheel.reset();   // the safety timer put the driver to sleep: wake it again with the normal settle time
             LogBuffer::printf("[MOTOR] The main loop stalled for over %u ms - the motor output was cut by the safety timer (stall no. %u).\n",
                               (unsigned)MotorDeadman::LIMIT_MS, (unsigned)deadmanSeen);
         }
@@ -285,6 +300,8 @@ public:
         const MotorPipeline::Out out = MotorPipeline::step(guard, dirGuard, arming, in);
         if (out.why == MotorPipeline::W_BLOCKED) { stopMotor(); return; }
         lastErrorDeg = out.error;
+        // Connected while steering holds (also at an end stop); released on disengage, lost data, kickout or runaway.
+        enableWanted = out.why == MotorPipeline::W_DRIVE || out.why == MotorPipeline::W_ENDSTOP;
         const float actualAngle = in.actual, error = out.error;
         if (out.why == MotorPipeline::W_ENDSTOP) { stopMotor(); return; }
         if (out.why == MotorPipeline::W_RUNAWAY) {
@@ -308,6 +325,7 @@ public:
         }
     }
 
+public:
     static bool isEnabled() { return ENABLE_MOTOR_DRIVER; }
 
     // --- web panel ---
@@ -361,6 +379,8 @@ MotorDeadman MotorDriver::deadman;
 SteerArming MotorDriver::arming;
 DirGuard MotorDriver::dirGuard;
 bool MotorDriver::deadmanTaskStarted = false;
+FreewheelGate MotorDriver::freewheel;
+bool MotorDriver::enableWanted = false;
 uint32_t MotorDriver::deadmanSeen = 0;
 bool MotorDriver::loggedUnarmed = false;
 

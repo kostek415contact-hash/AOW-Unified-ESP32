@@ -259,6 +259,11 @@ static float RUNAWAY_MIN_MOVE_DEG = 1.0f;
 static float RUNAWAY_MIN_ERROR_DEG = 3.0f;
 static const uint8_t MOTOR_PWM_PIN = 16;
 static const uint8_t MOTOR_DIR_PIN = 17;
+// EN: Freewheel output. Needs the MD13S "freewheel mod": this pin drives the nSLEEP input of its DRV8701 through the NC pin
+//     of the input connector. HIGH = driver awake, LOW = asleep (outputs off, the motor coasts). Harmless without the mod.
+// PL: Wyjście wolnego koła. Wymaga przeróbki MD13S: ten pin steruje wejściem nSLEEP układu DRV8701 przez pin NC złącza
+//     sterującego. HIGH = sterownik aktywny, LOW = uśpiony (wyjścia wyłączone, silnik kręci się luzem). Bez przeróbki nic nie szkodzi.
+static const uint8_t MOTOR_ENABLE_PIN = 21;
 
 static bool ENABLE_CURRENT_SENSOR = false;
 static const uint8_t CURRENT_SENSOR_ADS_CHANNEL = 1;   // ACS71240 output on input A1 of the ADS1115 (channel 0 = angle sensor)
@@ -395,6 +400,9 @@ static_assert(ConfigCheck::pinUsable(MOTOR_PWM_PIN) && ConfigCheck::pinUsable(MO
               ConfigCheck::pinUsable(STATUS_LED_PIN) && ConfigCheck::pinUsable(ETH_CS_PIN) && ConfigCheck::pinUsable(ETH_MOSI_PIN) &&
               ConfigCheck::pinUsable(ETH_SCK_PIN) && ConfigCheck::pinUsable(ETH_MISO_PIN),
               "config.h: a pin is reserved on the ESP32-S3 (GPIO0 strapping, GPIO19/20 USB, GPIO26-32 flash/PSRAM)");
+static_assert(ConfigCheck::pinUsable(MOTOR_ENABLE_PIN) && ConfigCheck::allDistinct8(MOTOR_ENABLE_PIN, MOTOR_PWM_PIN, MOTOR_DIR_PIN, STEER_BUTTON_PIN, WORK_SWITCH_PIN, GPS_RX_PIN, GPS_TX_PIN, IMU_UART_RX_PIN) &&
+              ConfigCheck::allDistinct8(MOTOR_ENABLE_PIN, I2C_SDA_PIN, I2C_SCL_PIN, STATUS_LED_PIN, ETH_CS_PIN, ETH_MOSI_PIN, ETH_SCK_PIN, ETH_MISO_PIN),
+              "config.h: the freewheel pin is reserved or shared");
 static_assert(AGIO_PORT != MODULE_LISTEN_PORT && AGIO_PORT != AUX_PORT && AGIO_PORT != RTCM_LISTEN_PORT &&
               MODULE_LISTEN_PORT != AUX_PORT && MODULE_LISTEN_PORT != RTCM_LISTEN_PORT && AUX_PORT != RTCM_LISTEN_PORT,
               "config.h: two UDP ports are equal");

@@ -64,6 +64,31 @@ private:
     uint32_t holdUntil = 0;
 };
 
+// Freewheel sequencing of the driver's enable (nSLEEP) signal. update() is called once per loop pass with "should the motor be
+// driven"; it returns the output level. Waking: PWM is allowed only after SETTLE_MS. Sleeping: the caller stops the PWM at
+// once, the driver goes to sleep RELEASE_MS later, after the motor current has died down.
+class FreewheelGate {
+public:
+    static constexpr uint32_t SETTLE_MS = 30, RELEASE_MS = 50;
+    bool update(bool want, uint32_t now) {
+        if (want) {
+            if (!closed_) { closed_ = true; closedAt_ = now; settled_ = false; }
+            releasing_ = false;
+            if (!settled_ && now - closedAt_ >= SETTLE_MS) settled_ = true;
+        } else if (closed_) {
+            settled_ = false;
+            if (!releasing_) { releasing_ = true; releaseAt_ = now; }
+            else if (now - releaseAt_ >= RELEASE_MS) { closed_ = false; releasing_ = false; }
+        }
+        return closed_;
+    }
+    bool pwmAllowed() const { return closed_ && settled_; }
+    void reset() { closed_ = settled_ = releasing_ = false; }
+private:
+    bool closed_ = false, settled_ = false, releasing_ = false;
+    uint32_t closedAt_ = 0, releaseAt_ = 0;
+};
+
 // Arming after a restart. AgOpenWeb keeps sending "steering enabled" while the module reboots (watchdog, power dip), so without
 // this the motor would start turning by itself as soon as the angle sensor came back. The motor may drive only after at least
 // one FRESH command with steering switched OFF was seen since start-up - i.e. the operator has to switch steering off and on again.

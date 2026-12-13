@@ -40,6 +40,9 @@
 - **Angle sensor:** wire the sensor output to ADS1115 **A0**. Calibrate left/right end stops in the panel
   (**Calibration** tab) - see the [user guide](user-guide.md).
 - **Current sensor:** output to ADS1115 **A1**, supply 3.3 V. After wiring, run the zero calibration (motor off).
+- **Freewheel:** a stock MD13S shorts the motor at PWM = 0 (brakes). After the mod (remove the 10k resistor and the 3 V
+  Zener on the nSLEEP line, run a wire from the connector's **NC** pin to that pad) connect NC to **GPIO21** and add a
+  10k pull-down to GND. At most 5 V on this pin, never 12 V. The MA/MB test buttons then work only while NC is HIGH.
 - **Ethernet W5500:** leave RST unconnected on purpose (see the [pinout](pinout.md)). Switch it on in the panel (**Settings → Ethernet**) and restart.
 - **Buttons:** steering button on GPIO15 and work switch on GPIO18 each connect the pin to **GND** when pressed/active
   (internal pull-ups are used).

@@ -13,6 +13,7 @@ Wszystkie wartości są w `config/config.h`. **GPIO** oznacza piny ESP32-S3.
 | Cytron MD13S | PWM + DIR | PWM **GPIO16**, DIR **GPIO17** | Zasilanie silnika nie przechodzi przez ESP32 |
 | Czujnik prądu ACS71240KEXBLT-030B3 (±30 A) | analog → ADS1115 | kanał 1 | Zasilaj z 3,3 V (nie z 5 V - uszkodzi wejście ADS1115) |
 | W5500 Ethernet (opcja) | SPI | CS **GPIO10**, MOSI **11**, SCK **12**, MISO **13** | Patrz uwaga o RST niżej. Włączenie w panelu: Ustawienia → Ethernet |
+| Wolne koło (przeróbka MD13S) | wyjście | **GPIO21** | do pinu NC złącza MD13S; HIGH = sterownik aktywny |
 | Przycisk prowadzenia | wejście, podciąganie | **GPIO15** | Wciśnięty = zwarty do GND |
 | Przełącznik pracy | wejście, podciąganie | **GPIO18** | Aktywny = zwarty do GND |
 | Dioda statusowa WS2812 | 1 przewód | **GPIO38** | |

@@ -13,6 +13,7 @@ All values live in `config/config.h`. Pins marked **GPIO** are ESP32-S3 pins.
 | Cytron MD13S | PWM + DIR | PWM **GPIO16**, DIR **GPIO17** | Motor power does not go through the ESP32 |
 | Current sensor ACS71240KEXBLT-030B3 (±30 A) | analog → ADS1115 | channel 1 | Power it from 3.3 V (not 5 V - that would damage the ADS1115 input) |
 | W5500 Ethernet (optional) | SPI | CS **GPIO10**, MOSI **11**, SCK **12**, MISO **13** | See the RST note below. Enable in the panel: Settings → Ethernet |
+| Freewheel (MD13S mod) | output | **GPIO21** | to the NC pin of the MD13S connector; HIGH = driver awake |
 | Steering button | input, pull-up | **GPIO15** | Pressed = connected to GND |
 | Work switch | input, pull-up | **GPIO18** | Active = connected to GND |
 | Status LED WS2812 | 1 wire | **GPIO38** | |

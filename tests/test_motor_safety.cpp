@@ -53,6 +53,18 @@ int main() {
     a.update(true, false);
     CHECK(a.armed(), "uzbrojenie: po resecie uzbraja dopiero ramka z wylaczonym prowadzeniem"); }
   { DirGuard g; uint32_t t = 4294967290u; g.filter(50, t); CHECK(g.filter(-50, t + 3) == 0 && g.filter(-50, t + 30) == -50, "dirguard: zawiniecie millis()"); }
+  { FreewheelGate r;
+    CHECK(!r.update(false, 0) && !r.pwmAllowed(), "wolne kolo: po starcie sterownik uspiony");
+    CHECK(r.update(true, 100) && !r.pwmAllowed(), "wolne kolo: budzi od razu, PWM jeszcze nie");
+    r.update(true, 129); CHECK(!r.pwmAllowed(), "wolne kolo: przed czasem ustalenia bez PWM");
+    r.update(true, 130); CHECK(r.pwmAllowed(), "wolne kolo: po 30 ms PWM dozwolony");
+    CHECK(r.update(false, 200) && !r.pwmAllowed(), "wolne kolo: PWM stop od razu, sterownik jeszcze aktywny");
+    CHECK(r.update(false, 249), "wolne kolo: przed 50 ms nadal aktywny");
+    CHECK(!r.update(false, 250), "wolne kolo: po 50 ms uspiony");
+    r.update(true, 300); r.update(true, 340); r.reset();
+    CHECK(!r.pwmAllowed() && r.update(true, 400) && !r.pwmAllowed(), "wolne kolo: po reset znow czas ustalenia"); }
+  { FreewheelGate r; uint32_t t = 4294967290u; r.update(true, t); r.update(true, t + 30);
+    CHECK(r.pwmAllowed(), "wolne kolo: zawiniecie millis()"); }
   printf("WYNIK: %d/%d kontroli OK\n", total - fails, total);
   return fails ? 1 : 0;
 }
